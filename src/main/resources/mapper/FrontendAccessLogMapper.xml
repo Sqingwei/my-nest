@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="live.asquirrelfish.mynest.mapper.FrontendAccessLogMapper">
+
+    <insert id="insert" parameterType="FrontendAccessLog">
+        INSERT INTO frontend_access_log
+        (
+            id,
+            ip,
+            operation_page,
+            operation_type,
+            request_params,
+            record_image_url,
+            user_agent,
+            browser,
+            os,
+            device,
+            cost_time,
+            remark,
+            creator,
+            create_time
+        )
+        VALUES
+        (
+            #{id},
+            #{ip},
+            #{operationPage},
+            #{operationType},
+            #{requestParams},
+            #{recordImageUrl},
+            #{userAgent},
+            #{browser},
+            #{os},
+            #{device},
+            #{costTime},
+            #{remark},
+            #{creator},
+            #{createTime}
+        )
+    </insert>
+
+</mapper>

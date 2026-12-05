@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="live.asquirrelfish.mynest.mapper.UserMapper">
+
+    <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO `user`
+        (
+            global_id,
+            username,
+            phone,
+            email,
+            password,
+            avatar,
+            user_level,
+            status,
+            register_ip,
+            last_login_time,
+            last_login_ip,
+            lock_until,
+            password_update_time,
+            creator,
+            create_time,
+            deleted
+        )
+        VALUES
+        (
+            #{globalId},
+            #{username},
+            #{phone},
+            #{email},
+            #{password},
+            #{avatar},
+            #{userLevel},
+            #{status},
+            #{registerIp},
+            #{lastLoginTime},
+            #{lastLoginIp},
+            #{lockUntil},
+            #{passwordUpdateTime},
+            #{creator},
+            #{createTime},
+            #{deleted}
+        )
+    </insert>
+
+    <select id="selectByUsername" parameterType="string" resultType="User">
+        SELECT * FROM `user` WHERE username = #{username} AND deleted = 0 LIMIT 1
+    </select>
+
+    <select id="selectByPhone" parameterType="string" resultType="User">
+        SELECT * FROM `user` WHERE phone = #{phone} AND deleted = 0 LIMIT 1
+    </select>
+
+    <select id="selectByEmail" parameterType="string" resultType="User">
+        SELECT * FROM `user` WHERE email = #{email} AND deleted = 0 LIMIT 1
+    </select>
+
+    <select id="selectByGlobalId" parameterType="string" resultType="User">
+        SELECT * FROM `user` WHERE global_id = #{globalId} AND deleted = 0 LIMIT 1
+    </select>
+
+    <update id="updateUser" parameterType="User">
+        UPDATE `user`
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="phone != null">phone = #{phone},</if>
+        </set>
+        WHERE global_id = #{globalId} AND deleted = 0
+    </update>
+
+    <update id="updatePassword">
+        UPDATE `user`
+        SET password = #{password}, password_update_time = #{passwordUpdateTime}
+        WHERE global_id = #{globalId} AND deleted = 0
+    </update>
+
+    <update id="updateLock">
+        UPDATE `user`
+        SET lock_until = #{lockUntil}
+        WHERE global_id = #{globalId} AND deleted = 0
+    </update>
+
+    <update id="updateLoginSuccess">
+        UPDATE `user`
+        SET lock_until = NULL, last_login_time = #{lastLoginTime}, last_login_ip = #{lastLoginIp}
+        WHERE global_id = #{globalId} AND deleted = 0
+    </update>
+
+</mapper>

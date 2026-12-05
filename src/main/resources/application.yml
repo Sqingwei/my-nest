@@ -1,0 +1,38 @@
+server:
+  port: 8080  # 项目运行的端口，Nginx 的 proxy_pass 默认就是转发到这里
+
+spring:
+  # 默认激活 prod 配置（生产环境）；本地开发请用 --spring.profiles.active=test 覆盖
+  profiles:
+    active: prod
+  application:
+    name: my-nest  # 你的微服务名称（对应项目名）
+
+  # ==================== 数据库连接配置 ====================
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 注意：URL 中的 public_db 是你在服务器上创建的数据库名
+    url: jdbc:mysql://127.0.0.1:3306/public_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: songqingwei  # 你在服务器上创建的 MySQL 用户
+    password: sqw123SQW!sqw23333  # ⚠️ 请替换为你自己在服务器上设置的真实强密码！
+
+# ==================== MyBatis 配置 ====================
+mybatis:
+  # XML 映射文件的位置（如果你不用 XML 只用注解，这里可以删掉）
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类所在包（方便 XML 中直接使用实体类名，请根据你实际的包路径修改）
+  type-aliases-package: live.asquirrelfish.mynest.entity
+  configuration:
+    # 下划线自动转驼峰（极其重要：数据库里的 user_name 会自动映射到 Java 里的 userName）
+    map-underscore-to-camel-case: true
+    # 将 SQL 打印到控制台（开发阶段建议开启，方便排错，上线生产环境建议改为 NoLoggingImpl 或关闭）
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+
+
+# ==================== 登录安全配置（防爆破） ====================
+login:
+  security:
+    fail-max: 5             # 失败计数窗口内允许的最大失败次数
+    fail-window-seconds: 60 # 失败计数窗口（秒）
+    lock-minutes: 30        # 达到失败上限后的锁定时长（分钟）

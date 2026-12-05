@@ -1,0 +1,34 @@
+# 测试环境配置：启动时加 --spring.profiles.active=test 生效
+# 只覆盖默认 application.yml 中的数据库连接，其余配置（端口、MyBatis 等）沿用主配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/public_db?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+
+  # Redis：本地单节点，仅用于邮箱验证码等临时数据（无密码，仅监听 127.0.0.1）
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+# ==================== 腾讯云邮件配置 ====================
+tencent:
+  mail:
+    # 腾讯云 API 密钥（在腾讯云控制台 CAM 创建，务必保密；生产建议用环境变量注入）
+    secret-id: ${TENCENT_MAIL_SECRET_ID:}
+    secret-key: ${TENCENT_MAIL_SECRET_KEY:}
+    # 地域（国内站支持 ap-guangzhou、ap-hongkong）
+    region: ap-guangzhou
+    # 发件人名称 + 地址
+    from-name: 宋鼠桂鱼
+    from-address: songshu@mail.asquirrelfish.live
+    # 验证码邮件模板 ID
+    verify-code-template-id: 73772
