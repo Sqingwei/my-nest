@@ -19,6 +19,7 @@ import live.asquirrelfish.mynest.util.GlobalIdUtil;
 import live.asquirrelfish.mynest.util.TokenUtil;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
@@ -140,6 +141,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(noRollbackFor = {BizException.class, IllegalArgumentException.class})
     public LoginResultDTO login(UserLoginDTO dto, String ip) {
         String email = trimToNull(dto.getEmail());
         String password = dto.getPassword();
@@ -162,6 +164,12 @@ public class UserServiceImpl implements UserService {
             long remainSeconds = Duration.between(LocalDateTime.now(), user.getLockUntil()).getSeconds();
             insertLoginLog(user.getId(), email, LOGIN_RESULT_FAIL, "账号已锁定", ip);
             throw new BizException(423, "账号已锁定", remainSeconds);
+        }
+        // 锁定到期自动解锁（状态=锁定 且已过锁定截止时间）
+        if (user.getStatus() != null && user.getStatus() == 2) {
+            userMapper.updateUnlock(user.getGlobalId());
+            user.setStatus(1);
+            user.setLockUntil(null);
         }
         // 账号状态检查
         if (user.getStatus() == null || user.getStatus() != 1) {
@@ -274,6 +282,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void changePassword(ChangePasswordDTO dto) {
         String email = trimToNull(dto.getEmail());
         String code = dto.getCode();
@@ -301,6 +310,11 @@ public class UserServiceImpl implements UserService {
 
         // 校验验证码（reset_password 场景），通过后一次性作废
         verifyCodeService.verifyCode(VerifyScene.RESET_PASSWORD.getCode(), email, code);
+
+        // 若账号被锁定，重置密码后解除锁定
+        if (user.getStatus() != null && user.getStatus() == 2) {
+            userMapper.updateUnlock(user.getGlobalId());
+        }
 
         userMapper.updatePassword(user.getGlobalId(), passwordEncoder.encode(newPassword), LocalDateTime.now());
     }

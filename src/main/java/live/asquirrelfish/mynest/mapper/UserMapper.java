@@ -50,9 +50,14 @@ public interface UserMapper {
                        @Param("passwordUpdateTime") LocalDateTime passwordUpdateTime);
 
     /**
-     * 锁定账号（防爆破：设置锁定截止时间）
+     * 锁定账号（防爆破：设置锁定截止时间，并将状态置为锁定）
      */
     int updateLock(@Param("globalId") String globalId, @Param("lockUntil") LocalDateTime lockUntil);
+
+    /**
+     * 解除锁定（状态恢复正常，清空锁定截止时间）
+     */
+    int updateUnlock(@Param("globalId") String globalId);
 
     /**
      * 登录成功：清锁定、更新最后登录时间与 IP

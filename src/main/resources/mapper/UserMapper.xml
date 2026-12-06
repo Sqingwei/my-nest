@@ -78,7 +78,13 @@
 
     <update id="updateLock">
         UPDATE `user`
-        SET lock_until = #{lockUntil}
+        SET lock_until = #{lockUntil}, status = 2
+        WHERE global_id = #{globalId} AND deleted = 0
+    </update>
+
+    <update id="updateUnlock">
+        UPDATE `user`
+        SET status = 1, lock_until = NULL
         WHERE global_id = #{globalId} AND deleted = 0
     </update>
 

@@ -39,3 +39,5 @@ CREATE TABLE IF NOT EXISTS `user_login_log` (
 
 # 删除表（谨慎执行）
 # DROP TABLE IF EXISTS `user_login_log`;
+
+select * from user_login_log
